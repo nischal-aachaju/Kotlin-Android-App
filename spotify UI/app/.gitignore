@@ -1,0 +1,11 @@
+# Android
+.gradle/
+/ build
+
+*/build/
+
+# Local configuration
+local.properties
+
+# Firebase
+app/google-services.json
