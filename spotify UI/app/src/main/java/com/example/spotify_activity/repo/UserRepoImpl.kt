@@ -7,9 +7,9 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
-import com.google.firebase.database.getValue
 
-class UserRepoImpl: UserRepo {
+
+class   UserRepoImpl: UserRepo {
 
     val auth : FirebaseAuth = FirebaseAuth.getInstance()
     val database : FirebaseDatabase= FirebaseDatabase.getInstance()
@@ -104,7 +104,7 @@ class UserRepoImpl: UserRepo {
                 if (snapshot.exists()){
                     val user= snapshot.getValue(UserModel::class.java)
                     if (user !=null){
-                        callback(true,"Data featch",user   )
+                        callback(true,"Data fetch",user   )
                     }
                 }
             }
@@ -118,14 +118,14 @@ class UserRepoImpl: UserRepo {
         ref.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                     if (snapshot.exists()){
-                        var _allusers=mutableListOf<UserModel>()
+                        val _allusers=mutableListOf<UserModel>()
                         for (data in snapshot.children){
                             val user=data.getValue(UserModel::class.java)
                            if (user !=null){
-                               _allusers.add(user);
+                               _allusers.add(user)
                            }
                         }
-                        callback (true,"Data feached",_allusers)
+                        callback (true,"Data fetched",_allusers)
                     }
             }
 
@@ -137,8 +137,8 @@ class UserRepoImpl: UserRepo {
 
     override fun logout(callback: (Boolean, String) -> Unit) {
     try {
-        auth.signOut();
-        callback(true,"Logout sccessful")
+        auth.signOut()
+        callback(true,"Logout successful")
     }catch (e: Exception){
         callback(false,"${e.message}")
     }
