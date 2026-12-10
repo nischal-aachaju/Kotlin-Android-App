@@ -1,6 +1,9 @@
 package com.example.spotify_activity.view
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,16 +21,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -49,15 +52,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spotify_activity.R
+import com.example.spotify_activity.model.UserModel
+import com.example.spotify_activity.repo.UserRepoImpl
 import com.example.spotify_activity.ui.theme.DarkBlue
-import com.example.spotify_activity.view.ui.theme.Spotify_activityTheme
+import com.example.spotify_activity.viewmodel.UserViewModel
 
 class RegisterPage : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            RegisterBody()
+            RegisterBody(
+                onLoginClick = {
+                    val intent = Intent(this, Loginactivity::class.java)
+                    startActivity(intent)
+                    finish()
+                }
+            )
         }
     }
 }
@@ -72,8 +83,7 @@ fun RegisterBody(
         password: String
     ) -> Unit = { _, _, _, _, _ -> },
     onLoginClick: () -> Unit = {}
-
-){
+) {
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -81,31 +91,42 @@ fun RegisterBody(
     var password by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val userViewModel = remember { UserViewModel(userRepo = UserRepoImpl()) }
+    val context = LocalContext.current
+    val activity = context as? Activity
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .background(color = Color.White)
-            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(modifier = Modifier.height(40.dp))
         Text(
             "Sign Up",
             style = TextStyle(
                 fontSize = 26.sp,
                 color = DarkBlue,
                 fontWeight = FontWeight.Bold,
-
-                ),
-            modifier = Modifier.fillMaxWidth().padding(top = 100.dp, bottom = 10.dp),
+            ),
+            modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center
         )
         Text(
-            "Welcome back to application", style = TextStyle(
+            "Welcome back to application",
+            style = TextStyle(
                 fontSize = 14.sp,
                 color = Color.Gray
-            ), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 20.dp, start = 5.dp,end=5.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 20.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Card(
@@ -116,19 +137,23 @@ fun RegisterBody(
                     .padding(horizontal = 8.dp)
             ) {
                 Row(
-                    modifier =Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
-
                 ) {
                     Image(
                         painterResource(R.drawable.facebook),
                         contentDescription = "Facebook",
-                        modifier=Modifier.size(32.dp)
+                        modifier = Modifier.size(32.dp)
                     )
-                    Text("Facebook",
-                        style= TextStyle(fontSize = 16.sp),
-                        modifier = Modifier.padding(start=3.dp))}
+                    Text(
+                        "Facebook",
+                        style = TextStyle(fontSize = 16.sp),
+                        modifier = Modifier.padding(start = 3.dp)
+                    )
+                }
             }
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.Blue.copy(alpha = 0.05f)),
@@ -138,166 +163,155 @@ fun RegisterBody(
                     .padding(horizontal = 8.dp)
             ) {
                 Row(
-                    modifier =Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
-
                 ) {
                     Image(
                         painterResource(R.drawable.google),
                         contentDescription = "Google",
-                        modifier=Modifier.size(32.dp)
+                        modifier = Modifier.size(32.dp)
                     )
-                    Text("Facebook",
-                        style= TextStyle(fontSize = 16.sp),
-                        modifier = Modifier.padding(start=3.dp))
+                    Text(
+                        "Google",
+                        style = TextStyle(fontSize = 16.sp),
+                        modifier = Modifier.padding(start = 3.dp)
+                    )
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth()
-            .padding(16.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
-
         ) {
             HorizontalDivider(modifier = Modifier.weight(1f).padding(end = 12.dp))
             Text("Or")
             HorizontalDivider(modifier = Modifier.weight(1f).padding(start = 12.dp))
         }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Create Account",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
+            AuthTextField(
+                value = firstName,
+                onValueChange = { firstName = it },
+                placeholder = "First name",
+                modifier = Modifier.weight(1f)
             )
+            AuthTextField(
+                value = lastName,
+                onValueChange = { lastName = it },
+                placeholder = "Last name",
+                modifier = Modifier.weight(1f)
+            )
+        }
 
-            Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            // First name + Last name side by side
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                AuthTextField(
-                    value = firstName,
-                    onValueChange = { firstName = it },
-                    placeholder = "First name",
-                    modifier = Modifier.weight(1f)
-                )
-                AuthTextField(
-                    value = lastName,
-                    onValueChange = { lastName = it },
-                    placeholder = "Last name",
-                    modifier = Modifier.weight(1f)
-                )
+        AuthTextField(
+            value = email,
+            onValueChange = { email = it },
+            placeholder = "abc@gmail.com",
+            keyboardType = KeyboardType.Email,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        AuthTextField(
+            value = contact,
+            onValueChange = { contact = it },
+            placeholder = "Contact number",
+            keyboardType = KeyboardType.Phone,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        AuthTextField(
+            value = password,
+            onValueChange = { password = it },
+            placeholder = "********",
+            keyboardType = KeyboardType.Password,
+            visualTransformation = if (visibility) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            trailingIcon = {
+                IconButton(onClick = { visibility = !visibility }) {
+                    Icon(
+                        painter = painterResource(
+                            if (visibility) R.drawable.baseline_visibility_24
+                            else R.drawable.baseline_visibility_off_24
+                        ),
+                        contentDescription = if (visibility) "Hide password" else "Show password"
+                    )
+                }
             }
+        )
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            AuthTextField(
-                value = email,
-                onValueChange = { email = it },
-                placeholder = "abc@gmail.com",
-                keyboardType = KeyboardType.Email,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+        error?.let {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
+        }
 
-            Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-            AuthTextField(
-                value = contact,
-                onValueChange = { contact = it },
-                placeholder = "Contact number",
-                keyboardType = KeyboardType.Phone,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            AuthTextField(
-                value = password,
-                onValueChange = { password = it },
-                placeholder = "********",
-                keyboardType = KeyboardType.Password,
-                visualTransformation = if (visibility) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                trailingIcon = {
-                    IconButton(onClick = { visibility = !visibility }) {
-                        Icon(
-                            painter = painterResource(
-                                if (visibility) R.drawable.baseline_visibility_24
-                                else R.drawable.baseline_visibility_off_24
-                            ),
-                            contentDescription = if (visibility) "Hide password" else "Show password"
+        ElevatedButton(
+            onClick = {
+                error = null
+                userViewModel.register(email, password) { success, message, userId ->
+                    if (success) {
+                        val model = UserModel(
+                            id = userId,
+                            email = email,
+                            fName = firstName,
+                            lName = lastName,
+                            contact = contact
                         )
+                        userViewModel.addUserToDatabase(userId, model) { dbSuccess, dbMessage ->
+                            if (dbSuccess) {
+                                Toast.makeText(context, "Registration successful", Toast.LENGTH_SHORT).show()
+                                activity?.finish()
+                            } else {
+                                error = dbMessage
+                                Toast.makeText(context, dbMessage, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } else {
+                        error = message
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 }
-            )
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Register")
+        }
 
-            error?.let {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        TextButton(onClick = {
+            onLoginClick()
+            if (activity != null && !activity.isFinishing) {
+                val intent = Intent(activity, Loginactivity::class.java)
+                activity.startActivity(intent)
+                activity.finish()
             }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Button (
-                onClick = {
-                    error = when {
-                        firstName.isBlank() || lastName.isBlank() ||
-                                email.isBlank() || contact.isBlank() || password.isBlank() ->
-                            "Please fill in all fields"
-                        !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() ->
-                            "Enter a valid email address"
-                        password.length < 6 ->
-                            "Password must be at least 6 characters"
-                        else -> null
-                    }
-                    if (error == null) {
-                        onRegisterClick(
-                            firstName.trim(),
-                            lastName.trim(),
-                            email.trim(),
-                            contact.trim(),
-                            password
-                        )
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .height(52.dp)
-            ) {
-                Text("Register", fontSize = 16.sp)
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            TextButton (onClick = onLoginClick) {
-                Text("Already have an account? Login")
-            }
+        }) {
+            Text("Already have an account? Login")
         }
     }
 }
@@ -327,7 +341,6 @@ private fun AuthTextField(
         modifier = modifier
     )
 }
-
 
 @Preview(showBackground = true)
 @Composable

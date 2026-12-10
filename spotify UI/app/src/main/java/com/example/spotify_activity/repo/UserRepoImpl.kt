@@ -9,12 +9,11 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 
 
-class   UserRepoImpl: UserRepo {
+class UserRepoImpl: UserRepo {
 
-    val auth : FirebaseAuth = FirebaseAuth.getInstance()
-    val database : FirebaseDatabase= FirebaseDatabase.getInstance()
-    val ref: DatabaseReference=
-        database.getReference("users")
+    val auth : FirebaseAuth by lazy { FirebaseAuth.getInstance() }
+    val database : FirebaseDatabase by lazy { FirebaseDatabase.getInstance() }
+    val ref: DatabaseReference by lazy { database.getReference("users") }
     override fun login(
         email: String,
         password: String,

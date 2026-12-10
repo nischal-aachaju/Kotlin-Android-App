@@ -3,7 +3,7 @@ package com.example.spotify_activity.model
 data class UserModel(
     val id: String ="",
     val email : String ="",
-    val password : String ="",
+//    val password : String ="",
     val fName : String="",
     val lName : String ="",
     val contact : String ="",

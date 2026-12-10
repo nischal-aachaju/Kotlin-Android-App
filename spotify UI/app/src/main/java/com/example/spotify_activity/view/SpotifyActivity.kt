@@ -16,8 +16,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,42 +45,113 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spotify_activity.R
 
-
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-//            SpotifyBody(),
-            LoginBody()
-        }
+            var selectedIndex by remember { mutableIntStateOf(0) }
+                data class NavigationItem(val title: String, val icon: Int)
+                val items = listOf(
+                    NavigationItem("Home", R.drawable.baseline_settings_24),
+                    NavigationItem("Search", R.drawable.baseline_search_24),
+                    NavigationItem("Library", R.drawable.baseline_library_music_24)
+                )
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Magenta,
+                            titleContentColor = Color.Yellow,
+                            navigationIconContentColor = Color.White,
+                            actionIconContentColor = Color.White
+                        ),
+                        title = {
+                            Text("Dashboard")
+                        },
+                        navigationIcon = {
+                            IconButton (onClick = {
+
+                            }) {
+                                Icon(painterResource(R.drawable.baseline_arrow_back_24), contentDescription = "Back")
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = {}) {
+                                Icon(painterResource(R.drawable.baseline_search_24), contentDescription = "Search")
+                            }
+                            IconButton(onClick = {}) {
+                                Icon(painterResource(R.drawable.baseline_settings_24), contentDescription = "More")
+                            }
+                        },
+
+                        )
+                },
+                floatingActionButton={ FloatingActionButton (onClick={}) {
+                    Icon(
+                        painterResource(R.drawable.baseline_settings_24),
+                        contentDescription =    null,
+                    )
+                }} ,
+                bottomBar = {
+                    NavigationBar {
+                        items.forEachIndexed { index, item ->
+                            NavigationBarItem(
+                                selected = selectedIndex == index,
+                                onClick = { selectedIndex = index },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(item.icon),
+                                        contentDescription = item.title
+                                    )
+                                },
+                                label = { Text(item.title) }
+                            )
+                        }
+                    }
+                }
+
+            ) {
+                    padding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                ) {
+                    when (selectedIndex){
+                        0->SpotifyBody()
+                        1->SearchBody()
+                        2->LibraryBody()
+                    }
+//                    SpotifyBody()
+                }
+            }
+
         }
     }
-
+}
 
 @Composable
-fun SpotifyBody(){
+fun SpotifyBody() {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-//            .background(black)
-            .padding(start = 12.dp,end =12.dp)
+            .padding(start = 12.dp,end = 12.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth()
-                .padding(top = 40 .dp, bottom = 20.dp)
-
-
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 20.dp)
         ) {
             Row(modifier = Modifier.weight(1f)) {
                 Text(
                     "Recently Played",
-                    modifier =Modifier.padding(top=3.dp),
+                    modifier = Modifier.padding(top = 3.dp),
                     style = TextStyle(
-                        //                Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-
+                        fontSize = 20.sp
                     )
                 )
             }
@@ -77,30 +161,31 @@ fun SpotifyBody(){
                 horizontalArrangement = Arrangement.End
             ) {
                 Image(
-
                     painterResource(R.drawable.notification),
                     contentDescription = null,
-                    modifier = Modifier.size(35.dp)
+                    modifier = Modifier
+                        .size(35.dp)
                         .padding(horizontal = 5.dp, vertical = 0.dp)
                 )
                 Image(
                     painterResource(R.drawable.history),
                     contentDescription = null,
-                    modifier = Modifier.size(35.dp)
+                    modifier = Modifier
+                        .size(35.dp)
                         .padding(horizontal = 5.dp, vertical = 0.dp)
                 )
                 Image(
                     painterResource(R.drawable.setting),
                     contentDescription = null,
-                    modifier = Modifier.size(30.dp)
-                        .padding(top=4.dp, start=5.dp,end=5.dp)
-
+                    modifier = Modifier
+                        .size(30.dp)
+                        .padding(top = 4.dp, start = 5.dp, end = 5.dp)
                 )
             }
-
         }
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(top = 0.dp, bottom = 20.dp)
         ) {
             Column(
@@ -116,12 +201,14 @@ fun SpotifyBody(){
                         .clip(shape = CircleShape),
                     contentScale = ContentScale.Crop
                 )
-                Text(text="Arijit Singh",
+                Text(
+                    text = "Arijit Singh",
                     textAlign = TextAlign.Center,
-                    style= (
-                            TextStyle( fontWeight = FontWeight.W600,
-                                fontSize = 14.sp
-                            )))
+                    style = TextStyle(
+                        fontWeight = FontWeight.W600,
+                        fontSize = 14.sp
+                    )
+                )
             }
             Column(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 0.dp),
@@ -136,24 +223,25 @@ fun SpotifyBody(){
                         .clip(shape = CircleShape),
                     contentScale = ContentScale.Crop
                 )
-                Text(text="Atif Aslam", textAlign = TextAlign.Center, style= (
-                        TextStyle( fontWeight = FontWeight.W600,
-                            fontSize = 14.sp
-                        )
-                        ))
+                Text(
+                    text = "Atif Aslam",
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(
+                        fontWeight = FontWeight.W600,
+                        fontSize = 14.sp
+                    )
+                )
             }
-
-
         }
         Row(
-            modifier =Modifier.fillMaxWidth() ,
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row() {
+            Row {
                 Image(
                     painter = painterResource(R.drawable.musicillustration),
                     contentDescription = "Music Illustration",
-                    modifier =Modifier
+                    modifier = Modifier
                         .size(80.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .padding(2.dp),
@@ -162,105 +250,115 @@ fun SpotifyBody(){
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top=2.dp, start=5.dp),
+                    .padding(top = 2.dp, start = 5.dp),
                 verticalArrangement = Arrangement.Center
-//                horizontalAlignment = Alignment.CenterHorizontally
-
             ) {
-
-                Text("#SPOTIFYWRAPPED",
-                    style=TextStyle (
-                        Color.Gray,
+                Text(
+                    "#SPOTIFYWRAPPED",
+                    style = TextStyle(
+                        color = Color.Gray,
                         fontWeight = FontWeight.W600
-                    ))
-                Text("Your 2021 in Review",
-                    style= TextStyle(
+                    )
+                )
+                Text(
+                    "Your 2021 in Review",
+                    style = TextStyle(
                         fontSize = 24.sp,
-                        fontWeight = FontWeight.W600,
-                        lineHeight = 6.sp))
+                        fontWeight = FontWeight.W600
+                    )
+                )
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(top = 15.dp, start = 2.dp),
             horizontalArrangement = Arrangement.Start
         ) {
             Column(
-                modifier =Modifier.padding(end=20.dp)
+                modifier = Modifier.padding(end = 20.dp)
             ) {
                 Image(
                     painter = painterResource(R.drawable.bindas),
                     contentDescription = "Dindas",
-                    modifier = Modifier
-                        .size(150.dp)
+                    modifier = Modifier.size(150.dp)
                 )
-                Text("Your Top Songs",
-                    modifier =Modifier.padding(top=4.dp ))
+                Text(
+                    "Your Top Songs",
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
             Column(
-                modifier =Modifier.padding(end=10.dp)) {
+                modifier = Modifier.padding(end = 10.dp)
+            ) {
                 Image(
                     painter = painterResource(R.drawable.aagya),
                     contentDescription = "Dindas",
-                    modifier = Modifier
-                        .size(150.dp)
+                    modifier = Modifier.size(150.dp)
                 )
-                Text("Rachana dahal",
-                    modifier =Modifier.padding(top=4.dp ))
+                Text(
+                    "Rachana dahal",
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
         }
         Row(
-            modifier =Modifier.padding(top=10.dp,start=2.dp)
+            modifier = Modifier.padding(top = 10.dp, start = 2.dp)
         ) {
-            Text( text = "Editor's Picks", style =TextStyle(
-                fontSize = 22.sp,
-                fontWeight = FontWeight.W800,
-                lineHeight = 6.sp
-            ))
+            Text(
+                text = "Editor's Picks",
+                style = TextStyle(
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.W800
+                )
+            )
         }
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(top = 5.dp, start = 2.dp),
             horizontalArrangement = Arrangement.Start
         ) {
-
             Column(
-                modifier =Modifier.padding(end=20.dp)
+                modifier = Modifier
+                    .padding(end = 20.dp)
                     .height(200.dp)
                     .width(150.dp)
             ) {
                 Image(
                     painter = painterResource(R.drawable.styogi),
                     contentDescription = "Dindas",
-                    modifier = Modifier
-                        .size(150.dp)
+                    modifier = Modifier.size(150.dp)
                 )
-                Text("St Yogi, Sanu Sunar, Ed Sheeran",
-                    modifier =Modifier.padding(top=4.dp ),
-                    color = Color.Black)
+                Text(
+                    "St Yogi, Sanu Sunar, Ed Sheeran",
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = Color.Black
+                )
             }
             Column(
-                modifier =Modifier
+                modifier = Modifier
                     .height(200.dp)
                     .width(150.dp)
-                    .padding(end=10.dp)) {
+                    .padding(end = 10.dp)
+            ) {
                 Image(
                     painter = painterResource(R.drawable.nasty),
                     contentDescription = "Dindas",
-                    modifier = Modifier
-                        .size(150.dp)
+                    modifier = Modifier.size(150.dp)
                 )
-                Text("Tinasha Quantum Baby",
-                    modifier =Modifier.padding(top=4.dp ),
-                    color= Color.Black   )
+                Text(
+                    "Tinasha Quantum Baby",
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = Color.Black
+                )
             }
         }
-
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun SpotifyPreview(){
+fun SpotifyPreview() {
     SpotifyBody()
 }
