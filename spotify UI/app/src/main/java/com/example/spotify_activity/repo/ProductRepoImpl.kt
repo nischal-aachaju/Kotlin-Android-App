@@ -9,24 +9,24 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 
 class ProductRepoImpl: ProductRepo {
-    val database : FirebaseDatabase= FirebaseDatabase.getInstance()
-    val ref: DatabaseReference=
-        database.getReference("product")
-    val id =ref.push().key
+    val database : FirebaseDatabase = FirebaseDatabase.getInstance()
+    val ref: DatabaseReference = database.getReference("product")
+
     override fun createProduct(
         name: String,
         description: String,
         price: Int,
         callback: (Boolean, String) -> Unit
     ) {
+        val id = ref.push().key
         if (id == null){
-            callback (false,"Could not generate product")
+            callback (false,"Could not generate product key")
             return
         }
         val product = ProductModel(
-            id =id,
-            name=name,
-            description=description,
+            id = id,
+            name = name,
+            description = description,
             price = price
         )
         ref.child(id).setValue(product)

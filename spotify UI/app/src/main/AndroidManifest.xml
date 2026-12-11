@@ -32,6 +32,13 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".view.AddProductActivity"
+            android:exported="false"
+            android:label="Add Product"
+            android:theme="@style/Theme.Spotify_activity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".view.RegisterPage"
             android:exported="false"
             android:label="@string/title_activity_register_page"

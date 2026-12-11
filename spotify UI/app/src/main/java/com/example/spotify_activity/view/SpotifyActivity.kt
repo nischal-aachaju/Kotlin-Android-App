@@ -44,7 +44,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spotify_activity.R
-
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,11 +53,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             var selectedIndex by remember { mutableIntStateOf(0) }
+            val context = LocalContext.current
                 data class NavigationItem(val title: String, val icon: Int)
                 val items = listOf(
                     NavigationItem("Home", R.drawable.baseline_settings_24),
                     NavigationItem("Search", R.drawable.baseline_search_24),
-                    NavigationItem("Library", R.drawable.baseline_library_music_24)
+                    NavigationItem("Profile", R.drawable.profile_icon)
                 )
             Scaffold(
                 topBar = {
@@ -88,12 +90,18 @@ class MainActivity : ComponentActivity() {
 
                         )
                 },
-                floatingActionButton={ FloatingActionButton (onClick={}) {
-                    Icon(
-                        painterResource(R.drawable.baseline_settings_24),
-                        contentDescription =    null,
-                    )
-                }} ,
+                floatingActionButton = {
+                    FloatingActionButton(
+                        onClick = {
+                            context.startActivity(Intent(context, AddProductActivity::class.java))
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.baseline_add_24),
+                            contentDescription = "Add Product"
+                        )
+                    }
+                },
                 bottomBar = {
                     NavigationBar {
                         items.forEachIndexed { index, item ->
@@ -103,7 +111,8 @@ class MainActivity : ComponentActivity() {
                                 icon = {
                                     Icon(
                                         painter = painterResource(item.icon),
-                                        contentDescription = item.title
+                                        contentDescription = item.title,
+                                        modifier= Modifier.size(24.dp)
                                     )
                                 },
                                 label = { Text(item.title) }
@@ -122,9 +131,8 @@ class MainActivity : ComponentActivity() {
                     when (selectedIndex){
                         0->SpotifyBody()
                         1->SearchBody()
-                        2->LibraryBody()
+                        2->ProfileScreen()
                     }
-//                    SpotifyBody()
                 }
             }
 
