@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
                         .padding(padding)
                 ) {
                     when (selectedIndex){
-                        0->SpotifyBody()
+                        0->HomeScreen()
                         1->SearchBody()
                         2->ProfileScreen()
                     }

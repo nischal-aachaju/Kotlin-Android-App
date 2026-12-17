@@ -39,8 +39,9 @@ class ProductRepoImpl: ProductRepo {
         model: ProductModel,
         callback: (Boolean, String) -> Unit
     ) {
-
         ref.child(productId).updateChildren(model.toMap())
+            .addOnSuccessListener { callback(true, "Product updated successfully") }
+            .addOnFailureListener { callback(false, it.message.toString()) }
     }
 
     override fun deleteProduct(
