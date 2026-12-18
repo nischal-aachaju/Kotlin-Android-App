@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,6 +52,8 @@ import com.example.spotify_activity.R
 import com.example.spotify_activity.repo.UserRepoImpl
 import com.example.spotify_activity.ui.theme.DarkBlue
 import com.example.spotify_activity.viewmodel.UserViewModel
+import android.content.Context
+import androidx.compose.runtime.LaunchedEffect
 
 class Loginactivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,7 +73,19 @@ fun LoginBody() {
     val userViewModel = remember { UserViewModel(userRepo = UserRepoImpl()) }
     val context = LocalContext.current
     val activity = context as? Activity
+    var rememberMe by remember { mutableStateOf(false) }
+    val sharedPreference = context. getSharedPreferences ("User" , Context.MODE_PRIVATE )
+    val editor = sharedPreference.edit()
+    val localEmail: String?=sharedPreference.getString("email","")
+    val localPassword: String?=sharedPreference.getString("password","")
 
+    LaunchedEffect (Unit){
+        if(localEmail !=null  && localPassword!= null){
+            email=localEmail
+            password=localPassword
+            rememberMe=true
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -203,6 +218,18 @@ fun LoginBody() {
                 }
             }
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Checkbox(
+                onCheckedChange = {value ->
+                    rememberMe = value
+                },
+                checked= rememberMe
+            )
+            Text("Remember me")
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -211,6 +238,12 @@ fun LoginBody() {
             onClick = {
                 userViewModel.login(email, password) { success, message ->
                     if (success) {
+
+                         if (rememberMe){
+                             editor.putString("email",email)
+                             editor.putString("password",password)
+                             editor.apply()
+                         }
                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                         val intent = Intent(context, MainActivity::class.java)
                         activity?.startActivity(intent)

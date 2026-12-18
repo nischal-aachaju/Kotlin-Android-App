@@ -3,4 +3,5 @@
     <string name="title_activity_loginactivity">Loginactivity</string>
     <string name="title_activity_register_page">RegisterPage</string>
     <string name="title_activity_forgot_password">ForgotPassword</string>
+    <string name="title_activity_splash">SplashActivity</string>
 </resources>
