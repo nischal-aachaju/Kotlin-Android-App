@@ -109,7 +109,7 @@ class ProductViewModel(val productRepo: ProductRepo) : ViewModel() {
     ) {
         _loading.postValue(true)
         try {
-            productRepo.createProduct(model.name, model.description, model.price) { success, msg ->
+            productRepo.createProduct(model.name, model.description, model.price, model.image) { success, msg ->
                 callback(success, msg)
             }
         } finally {

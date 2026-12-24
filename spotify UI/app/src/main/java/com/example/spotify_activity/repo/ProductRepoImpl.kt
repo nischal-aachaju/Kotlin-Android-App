@@ -16,6 +16,7 @@ class ProductRepoImpl: ProductRepo {
         name: String,
         description: String,
         price: Int,
+        image: String,
         callback: (Boolean, String) -> Unit
     ) {
         val id = ref.push().key
@@ -27,7 +28,8 @@ class ProductRepoImpl: ProductRepo {
             id = id,
             name = name,
             description = description,
-            price = price
+            price = price,
+            image = image
         )
         ref.child(id).setValue(product)
             .addOnSuccessListener { callback(true,"Product Added") }
@@ -79,7 +81,6 @@ class ProductRepoImpl: ProductRepo {
     }
 
     override fun getAllProduct(
-
         callback: (Boolean, String, List<ProductModel>?) -> Unit
     ) {
         ref.addValueEventListener(object : ValueEventListener {
