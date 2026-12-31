@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "87229117188",
+    "firebase_url": "https://backend-for-kotlin-default-rtdb.firebaseio.com",
+    "project_id": "backend-for-kotlin",
+    "storage_bucket": "backend-for-kotlin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87229117188:android:075b45ed69b2929fe3d651",
+        "android_client_info": {
+          "package_name": "com.example.spotify_activity"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCYOvvsfzXCu91B3ByBpCTDIissiCUI5I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
