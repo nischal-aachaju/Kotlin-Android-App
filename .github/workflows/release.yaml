@@ -1,42 +1,90 @@
-name: Build Unsigned APK & Release
+# name: Build Unsigned APK & Release
+
+# on:
+#   push:
+#     tags:
+#       - 'v*' # Triggers whenever you push a tag like v1.0.0
+
+# #on:
+# #  push:
+# #    branches:
+# #      - master  # Triggers whenever you push a tag like v1.0.0
+
+# permissions:
+#   contents: write # Required to create releases and upload assets
+
+# jobs:
+#   build:
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v4
+
+#       - name: Set up JDK 17
+#         uses: actions/setup-java@v4
+#         with:
+#           java-version: '17'
+#           distribution: 'temurin'
+#           cache: 'gradle'
+
+#       - name: Grant execute permission for gradlew
+#         run: chmod +x gradlew
+
+#       - name: Build unsigned release APK
+#         run: ./gradlew assembleRelease
+
+#       - name: Create GitHub Release & Upload APK
+#         uses: softprops/action-gh-release@v2
+#         with:
+#           files: app/build/outputs/apk/release/app-release-unsigned.apk
+#           generate_release_notes: true
+
+name: Build Spotify UI APK
 
 on:
   push:
-    tags:
-      - 'v*' # Triggers whenever you push a tag like v1.0.0
-
-
-#on:
-#  push:
-#    branches:
-#      - master  # Triggers whenever you push a tag like v1.0.0
+    branches: [master]
+  workflow_dispatch:
 
 permissions:
-  contents: write # Required to create releases and upload assets
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'gradle'
+          distribution: temurin
+          java-version: "17"
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Build debug APK
+        run: |
+          GRADLEW=$(find "spotify UI" -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "gradlew not found inside 'spotify UI'. Files found:"
+            find "spotify UI" -maxdepth 3
+            exit 1
+          fi
+          cd "$(dirname "$GRADLEW")"
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Build unsigned release APK
-        run: ./gradlew assembleRelease
-
-      - name: Create GitHub Release & Upload APK
-        uses: softprops/action-gh-release@v2
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
         with:
-          files: app/build/outputs/apk/release/app-release-unsigned.apk
-          generate_release_notes: true
+          name: spotify-ui-apk
+          path: spotify UI/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find "spotify UI" -path "*/build/outputs/apk/debug/*.apk" -print0 |
+            xargs -0 sh -c 'gh release create "spotify-v$GITHUB_RUN_NUMBER" "$@" --title "Spotify UI $GITHUB_RUN_NUMBER" --notes "Debug APK" --target "$GITHUB_SHA"' sh
